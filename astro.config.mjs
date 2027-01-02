@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 
 const DEFAULT_SITE = 'https://so123456789.github.io';
-const DEFAULT_BASE = '/';
+const DEFAULT_BASE = '/Portfolio';
 
 function resolveCustomDomain() {
   const envDomain = process.env.CUSTOM_DOMAIN?.trim();
@@ -26,11 +26,35 @@ function resolveCustomDomain() {
   return null;
 }
 
-const customDomain = resolveCustomDomain();
+function normalizeBasePath(rawBase) {
+  const trimmed = rawBase.trim().replace(/^\/+|\/+$/g, '');
+  return trimmed ? `/${trimmed}` : '/';
+}
+
+function resolveSiteAndBase() {
+  const customDomain = resolveCustomDomain();
+  if (customDomain) {
+    return {
+      site: `https://${customDomain}`,
+      base: '/',
+    };
+  }
+
+  const envSite = process.env.SITE_URL?.trim().replace(/\/+$/, '');
+  const site = envSite || DEFAULT_SITE;
+  const base =
+    process.env.BASE_PATH !== undefined
+      ? normalizeBasePath(process.env.BASE_PATH)
+      : DEFAULT_BASE;
+
+  return { site, base };
+}
+
+const { site, base } = resolveSiteAndBase();
 
 export default defineConfig({
-  site: customDomain ? `https://${customDomain}` : DEFAULT_SITE,
-  base: customDomain ? '/' : DEFAULT_BASE,
+  site,
+  base,
   trailingSlash: 'always',
   output: 'static',
   i18n: {
